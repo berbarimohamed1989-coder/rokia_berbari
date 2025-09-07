@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>بطاقة NFC فاخرة</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<script src="https://cdn.jsdelivr.net/npm/qrcode/build/qrcode.min.js"></script>
+
+<style>
+:root {
+  --bg:#0e0e0f;      /* خلفية أساسية قاتمة */
+  --glass:#1a1d24cc; /* طبقة زجاجية شفافة */
+  --gold:#d4af37;    /* ذهبي رئيسي */
+  --gold2:#f9e7b1;   /* ذهبي فاتح */
+  --text:#f1f5f9;    /* نص فاتح */
+  --muted:#9aa4b2;   /* نص ثانوي */
+}
+
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;
+  font-family:'Cairo',system-ui,-apple-system,Segoe UI,Tahoma,Arial,sans-serif;
+  background:radial-gradient(1100px 600px at 80% -10%,rgba(212,175,55,.12),transparent),var(--bg);
+  color:var(--text);
+  display:grid;
+  place-items:center;
+  padding:16px;
+}
+
+.stage{
+  width:clamp(320px,94vw,420px);
+  perspective:1600px;
+}
+
+.card{
+  position:relative;
+  overflow:hidden;
+  border-radius:24px;
+  background:var(--glass);
+  backdrop-filter: blur(18px) saturate(140%);
+  box-shadow:0 24px 60px rgba(0,0,0,.55), inset 0 0 0 1px rgba(255,255,255,.08);
+  transform-style:preserve-3d;
+  animation:float 6s ease-in-out infinite;
+}
+
+@keyframes float{
+  0%,100%{transform:translateY(0)}
+  50%{transform:translateY(-6px)}
+}
+
+/* إطار متوهج */
+.card::before{
+  content:"";
+  position:absolute;
+  inset:-2px;
+  border-radius:26px;
+  background:
+    conic-gradient(from 120deg,var(--gold),transparent 35%,transparent 65%,var(--gold));
+  filter:blur(18px);
+  opacity:.5;
+  pointer-events:none;
+}
+
+/* تموج خفيف فوق البطاقة */
+.wave{
+  position:absolute;
+  bottom:-1px;
+  left:0;
+  width:100%;
+  height:70px;
+}
+
+/* الخاتم الدائري الخفيف (إحساس NFC) */
+.rings{
+  position:absolute;
+  inset:0;
+  mask-image: radial-gradient(circle at 50% 30%, black 0 40%, transparent 70%);
+  background:
+    radial-gradient(closest-side,rgba(212,175,55,.18),transparent 60%) 50% 20%/160px 160px,
+    radial-gradient(closest-side,rgba(212,175,55,.15),transparent 60%) 50% 20%/240px 240px,
+    radial-gradient(closest-side,rgba(212,175,55,.12),transparent 60%) 50% 20%/320px 320px;
+  background-repeat:no-repeat;
+  pointer-events:none;
+}
+
+/* شعار في أعلى اليسار */
+.brand{
+  position:absolute;
+  top:12px;
+  right:12px;
+  display:inline-flex;
+  align-items:center;
+  gap:.5rem;
+  padding:.4rem .8rem;
+  border-radius:999px;
+  font-size:.8rem;
+  color:#161616;
+  background:linear-gradient(180deg,var(--gold),var(--gold2));
+  box-shadow:inset 0 -1px 0 rgba(0,0,0,.25);
+  z-index:3;
+}
+
+.card__top{
+  position:relative;
+  text-align:center;
+  padding:32px 24px 80px;
+  background: radial-gradient(600px 160px at 50% 0%, rgba(212,175,55,.18), transparent 70%);
+}
+
+/* صورة شخصية دائرية مع توهج */
+.avatar-wrap{position:relative;display:inline-block}
+.avatar-glow{
+  position:absolute;
+  inset:-16px;
+  border-radius:50%;
+  background:radial-gradient(circle,rgba(212,175,55,.6),rgba(212,175,55,0)55%);
+  filter:blur(20px)
+}
+.avatar{
+  position:relative;
+  width:136px;
+  height:136px;
+  border-radius:50%;
+  object-fit:cover;
+  border:3px solid rgba(255,255,255,.85);
+  box-shadow:0 12px 46px rgba(0,0,0,.55);
+  background:#222;
+}
+
+/* الاسم والوظيفة */
+h1{margin:16px 0 4px;font-size:24px;font-weight:800;letter-spacing:.3px}
+.role{margin:0;color:var(--muted);font-size:15px}
+
+/* شارة NFC */
+.badge-nfc{
+  display:inline-flex;
+  align-items:center;
+  gap:.4rem;
+  padding:.35rem .85rem;
+  margin-top:12px;
+  border-radius:999px;
+  color:#161616;
+  background:linear-gradient(180deg,var(--gold),var(--gold2));
+  box-shadow:inset 0 -1px 0 rgba(0,0,0,.25);
+  font-size:.9rem;
+  font-weight:800;
+}
+.badge-nfc i{color:#161616}
+
+/* أسفل البطاقة */
+.card__bottom{
+  padding:20px;
+  background:linear-gradient(180deg,#16181f,#0f1115);
+  border-top:1px solid rgba(255,255,255,.08);
+}
+
+/* معلومات */
+.info{
+  display:grid;
+  gap:6px;
+  text-align:center;
+  font-size:14px;
+}
+.info span{opacity:.95}
+
+/* روابط */
+.links{
+  display:flex;
+  justify-content:center;
+  gap:12px;
+  margin:14px 0 6px;
+}
+.links a{
+  width:46px;height:46px;
+  display:grid;place-items:center;
+  border-radius:12px;
+  background:#0d0f14;
+  color:var(--text);
+  text-decoration:none;
+  border:1px solid rgba(255,255,255,.06);
+  box-shadow:0 8px 20px rgba(0,0,0,.45);
+  transition:.25s;
+}
+.links a:hover{
+  border-color:rgba(212,175,55,.7);
+  color:var(--gold);
+  transform:translateY(-3px);
+}
+
+/* QR */
+.qr-wrap{
+  display:grid;place-items:center;
+  margin-top:10px;
+}
+canvas#qrcode{
+  width:126px!important;
+  height:126px!important;
+  border-radius:14px;
+  box-shadow:0 10px 28px rgba(212,175,55,.3), inset 0 0 0 1px rgba(255,255,255,.08);
+}
+.qr-note{
+  margin-top:8px;
+  font-size:12.5px;
+  color:var(--muted);
+}
+
+/* أزرار */
+.actions{
+  display:flex;
+  justify-content:center;
+  gap:12px;
+  margin-top:16px;
+}
+.btn{
+  display:inline-flex;
+  align-items:center;
+  gap:.5rem;
+  padding:10px 16px;
+  border-radius:12px;
+  border:1px solid rgba(255,255,255,.08);
+  background:#0d0f14;
+  color:var(--text);
+  text-decoration:none;
+  font-weight:800;
+  transition:.25s;
+}
+.btn:hover{
+  border-color:rgba(212,175,55,.7);
+  color:var(--gold);
+  transform:translateY(-3px);
+}
+
+/* ذيل */
+.foot{
+  margin-top:12px;
+  text-align:center;
+  font-size:12.5px;
+  color:var(--muted);
+}
+
+/* تأثير الميلان بالماوس */
+.card.tilt{
+  transition:transform .15s ease-out;
+}
+</style>
+</head>
+<body>
+  <div class="stage">
+    <div class="card tilt">
+      <div class="rings" aria-hidden="true"></div>
+
+      <span class="brand"><i class="fa-solid fa-microchip"></i> TECNO&nbsp;CARD</span>
+
+      <div class="card__top">
+        <div class="avatar-wrap">
+          <div class="avatar-glow" aria-hidden="true"></div>
+          <!-- ضع هنا رابط صورة مباشرة (.jpg/.png) -->
+          <img class="avatar" src="https://i.postimg.cc/MGHBpV39/DSC-0277-FR-Passeport-35x45-mm.jpg" alt="صورة شخصية" />
+        </div>
+
+        <h1>رقية برباري</h1>
+        <p class="role">أستاذ مادة الرياضة</p>
+
+        <span class="badge-nfc"><i class="fa-solid fa-wave-square"></i> NFC Contact</span>
+
+        <svg class="wave" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 60" preserveAspectRatio="none">
+          <path d="M0,30 C150,80 350,-20 500,30 L500,60 L0,60 Z" fill="#1a1c22"></path>
+        </svg>
+      </div>
+
+      <div class="card__bottom">
+        <div class="info">
+          <span>📞 +213 770984554</span>
+          <span>📧 berbarimohamed1989@gmail.com</span>
+        </div>
+
+        <div class="links">
+          <a href="https://www.facebook.com/kouki.bm.2025" target="_blank" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+          <a href="https://twitter.com/" target="_blank" aria-label="X"><i class="fab fa-x-twitter"></i></a>
+          <a href="https://linkedin.com/" target="_blank" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
+          <a href="http://tiktok.com/@koukita.mkyr" target="_blank" aria-label="TikTok"><i class="fab fa-tiktok"></i></a>
+        </div>
+
+        <div class="qr-wrap">
+          <canvas id="qrcode"></canvas>
+          <div class="qr-note">📲 امسح QR لحفظ بياناتي فورًا</div>
+        </div>
+
+        <div class="actions">
+          <a id="downloadBtn" class="btn" download="contact.vcf"><i class="fa-solid fa-download"></i> تحميل بياناتي</a>
+          <button id="shareBtn" class="btn" type="button"><i class="fa-solid fa-share-nodes"></i> مشاركة</button>
+        </div>
+
+ 
+
+<script>
+// محتوى vCard
+const vcard = `BEGIN:VCARD
+VERSION:3.0
+N:BERBARI;ROKIA;;;
+FN:ROKIA Berbari
+ORG:SPORT Teacher
+TITLE:أستاذ مادة الرياضة
+TEL;TYPE=CELL:+213664885481
+EMAIL;TYPE=INTERNET:MEWGHICHEROKIA@gmail.com
+URL:https://www.facebook.com/kouki.bm.2025
+URL:http://tiktok.com/@koukita.mkyr
+END:VCARD`;
+
+// توليد رمز QR ذهبي
+QRCode.toCanvas(document.getElementById('qrcode'), vcard, {
+  width: 126,
+  margin: 1,
+  color: {
+    dark: '#d4af37',  // اللون الذهبي للكود
+    light: '#0f1115'  // خلفية داكنة
+  }
+}, err => { if(err) console.error(err); });
+
+// زر تحميل vCard
+const blob = new Blob([vcard], { type: 'text/vcard;charset=utf-8' });
+const url = URL.createObjectURL(blob);
+document.getElementById('downloadBtn').href = url;
+
+// مشاركة عبر Web Share (إن توافرت)
+document.getElementById('shareBtn').addEventListener('click', async () => {
+  try{
+    if(navigator.share){
+      await navigator.share({
+        title: 'جهات اتصال — محمد برباري',
+        text: 'إليك بطاقة الاتصال الخاصة بي (NFC/vCard).',
+        url: window.location.href
+      });
+    } else {
+      document.getElementById('downloadBtn').click();
+    }
+  }catch(e){ console.log(e); }
+});
+
+// تأثير الميلان بالفأرة
+const card = document.querySelector('.card.tilt');
+card.addEventListener('mousemove', e => {
+  const rect = card.getBoundingClientRect();
+  const x = e.clientX - rect.left;
+  const y = e.clientY - rect.top;
+  const centerX = rect.width / 2;
+  const centerY = rect.height / 2;
+  const rotateX = (y - centerY) / 22;
+  const rotateY = (centerX - x) / 22;
+  card.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+});
+card.addEventListener('mouseleave', () => {
+  card.style.transform = '';
+});
+</script>
+</body>
+</html>
